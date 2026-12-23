@@ -439,6 +439,14 @@ fn open_config_file() {
     open_config_file_in_editor();
 }
 
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    if !url.starts_with("https://") {
+        return Err("Only https:// URLs are allowed".into());
+    }
+    sys_cmd::open_file_or_app(&url)
+}
+
 fn startup_lnk_path() -> Option<std::path::PathBuf> {
     dirs::config_dir().map(|d| {
         d.join("Microsoft")
@@ -1321,6 +1329,7 @@ fn main() {
             open_settings_window,
             hide_settings_window,
             open_config_file,
+            open_external_url,
             get_autostart,
             set_autostart,
             execute_item,

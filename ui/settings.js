@@ -87,6 +87,13 @@ document.querySelectorAll("[data-toggle-vis]").forEach((btn) => {
   });
 });
 
+document.querySelectorAll("[data-open-url]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const url = btn.dataset.openUrl;
+    if (url) invoke("open_external_url", { url }).catch(() => {});
+  });
+});
+
 themeSeg.addEventListener("click", (ev) => {
   const btn = ev.target.closest(".seg-btn");
   if (!btn) return;

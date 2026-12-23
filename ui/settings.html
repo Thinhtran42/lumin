@@ -24,17 +24,28 @@
         <div class="row col">
           <div class="row-top">
             <label for="groq-key">Groq API Key <span class="badge-fast">~0.4s · Nhanh</span></label>
-            <button type="button" class="link-btn" data-toggle-vis="groq-key">Hiện</button>
+            <div class="row-links">
+              <button type="button" class="link-btn accent-link" data-open-url="https://console.groq.com/keys">Lấy key miễn phí ↗</button>
+              <span class="link-sep">·</span>
+              <button type="button" class="link-btn" data-toggle-vis="groq-key">Hiện</button>
+            </div>
           </div>
-          <input id="groq-key" type="password" placeholder="gsk_... (console.groq.com)" autocomplete="off" />
+          <input id="groq-key" type="password" placeholder="gsk_... (console.groq.com/keys)" autocomplete="off" />
         </div>
 
         <div class="row col">
           <div class="row-top">
             <label for="gemini-key">Gemini API Key</label>
-            <button type="button" class="link-btn" data-toggle-vis="gemini-key">Hiện</button>
+            <div class="row-links">
+              <button type="button" class="link-btn accent-link" data-open-url="https://aistudio.google.com/apikey">Lấy key miễn phí ↗</button>
+              <span class="link-sep">·</span>
+              <button type="button" class="link-btn" data-toggle-vis="gemini-key">Hiện</button>
+            </div>
           </div>
-          <input id="gemini-key" type="password" placeholder="AQ... hoặc AIza... (aistudio.google.com)" autocomplete="off" />
+          <input id="gemini-key" type="password" placeholder="AQ... hoặc AIza... (aistudio.google.com/apikey)" autocomplete="off" />
+          <div class="key-guide-note">
+            Spotlight &amp; Dịch nhanh dùng ngay không cần key. Dán Groq hoặc Gemini key (chỉ lưu cục bộ trên máy bạn) để mở khóa Dịch ngược 3 giọng văn &amp; Chỉnh văn.
+          </div>
         </div>
 
         <div class="row">
