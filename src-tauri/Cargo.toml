@@ -1,6 +1,6 @@
 [package]
 name = "lumin"
-version = "0.1.1"
+version = "0.1.2"
 description = "Lumin - Fast Quiet Glass launcher, translator & writing companion for Windows"
 authors = ["Edwin"]
 edition = "2021"

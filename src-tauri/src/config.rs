@@ -18,6 +18,8 @@ pub struct AppConfig {
     pub ai_api_key: String, // Gemini (or primary) API key
     #[serde(default)]
     pub groq_api_key: String, // Optional Groq API key for ultra-fast ~300ms translation
+    #[serde(default)]
+    pub openrouter_api_key: String, // Optional OpenRouter API key (sk-or-...)
     #[serde(default = "default_ai_model")]
     pub ai_model: String,
     #[serde(default)]
@@ -56,6 +58,7 @@ impl Default for AppConfig {
             ai_provider: default_ai_provider(),
             ai_api_key: String::new(),
             groq_api_key: String::new(),
+            openrouter_api_key: String::new(),
             ai_model: default_ai_model(),
             spotlight_pos: None,
             reverse_pos: None,

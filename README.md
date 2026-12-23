@@ -36,9 +36,10 @@ Built with **Rust + Tauri v2** (zero Node.js runtime, ~25 MB RAM idle, 0% idle C
 To unlock **3-tone Reverse Translate (`Alt + R`)**, **Deep Context Analysis**, and **Writing Companion (`Alt + W`)**, add your own free API key:
 
 1. Open **Lumin Settings** (click the gear icon ⚙ on the translate popup, right-click the tray icon, or type `Settings` in Spotlight).
-2. Get a free API key from either provider (or both for automatic failover):
+2. Get a free API key from any supported provider (Lumin auto-detects key prefixes):
    - **Groq (Recommended — ~0.4s ultra-fast):** Sign in at [console.groq.com/keys](https://console.groq.com/keys) → click **Create API Key** → copy the `gsk_...` key.
    - **Google Gemini:** Sign in at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → click **Create API Key** → copy the key.
+   - **OpenRouter (100+ free & paid models):** Sign in at [openrouter.ai/keys](https://openrouter.ai/keys) → create a `sk-or-v1-...` key.
 3. Paste your key into **Lumin Settings** and click **Lưu cài đặt** (Save).
 
 > **Privacy:** Your API keys are stored **100% locally** on your machine at `%APPDATA%\Lumin\config.json` and are sent directly from your PC to Groq/Google — never to any third-party server.

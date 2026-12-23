@@ -727,36 +727,98 @@ pub fn list_gemini_text_models(api_key: &str) -> Vec<String> {
     out
 }
 
+fn detect_key_provider(key: &str) -> Option<&'static str> {
+    let k = key.trim();
+    if k.starts_with("gsk_") {
+        Some("groq")
+    } else if k.starts_with("sk-or-") {
+        Some("openrouter")
+    } else if k.starts_with("AIza") || k.starts_with("AQ.") {
+        Some("gemini")
+    } else {
+        None
+    }
+}
+
+fn find_key_for_provider(cfg: &AppConfig, target: &str) -> Option<String> {
+    // 1. Direct dedicated slot first
+    match target {
+        "groq" if !cfg.groq_api_key.trim().is_empty() && detect_key_provider(&cfg.groq_api_key) != Some("openrouter") => {
+            return Some(cfg.groq_api_key.trim().to_string());
+        }
+        "openrouter" if !cfg.openrouter_api_key.trim().is_empty() => {
+            return Some(cfg.openrouter_api_key.trim().to_string());
+        }
+        "gemini" if !cfg.ai_api_key.trim().is_empty() && detect_key_provider(&cfg.ai_api_key) != Some("openrouter") && detect_key_provider(&cfg.ai_api_key) != Some("groq") => {
+            return Some(cfg.ai_api_key.trim().to_string());
+        }
+        _ => {}
+    }
+    // 2. Smart auto-detect across all key fields (in case user pasted a key into another box)
+    for k in [&cfg.groq_api_key, &cfg.openrouter_api_key, &cfg.ai_api_key] {
+        let trimmed = k.trim();
+        if !trimmed.is_empty() && detect_key_provider(trimmed) == Some(target) {
+            return Some(trimmed.to_string());
+        }
+    }
+    None
+}
+
 fn resolve_provider_and_key(cfg: &AppConfig) -> Option<(&'static str, String, String)> {
     let model = cfg.ai_model.trim();
+    let is_or_model = model.starts_with("openrouter:");
     let is_groq_model = model.starts_with("groq:")
-        || model.starts_with("openai/")
-        || model.starts_with("qwen/")
-        || model.starts_with("llama-");
-    let clean_model = model.strip_prefix("groq:").unwrap_or(model).to_string();
+        || (!is_or_model && (model.starts_with("openai/") || model.starts_with("qwen/") || model.starts_with("llama-")));
+    let clean_model = model
+        .strip_prefix("openrouter:")
+        .or_else(|| model.strip_prefix("groq:"))
+        .unwrap_or(model)
+        .to_string();
 
-    if is_groq_model || cfg.ai_provider == "groq" {
-        let gk = if !cfg.groq_api_key.trim().is_empty() {
-            cfg.groq_api_key.trim().to_string()
-        } else if cfg.ai_provider == "groq" && !cfg.ai_api_key.trim().is_empty() {
-            cfg.ai_api_key.trim().to_string()
-        } else {
-            String::new()
-        };
-        if !gk.is_empty() {
-            return Some(("groq", gk, clean_model));
+    if is_or_model {
+        if let Some(k) = find_key_for_provider(cfg, "openrouter") {
+            return Some(("openrouter", k, clean_model));
         }
     }
 
-    if cfg.ai_provider == "openrouter" && !cfg.ai_api_key.trim().is_empty() {
-        return Some(("openrouter", cfg.ai_api_key.trim().to_string(), clean_model));
+    if is_groq_model {
+        if let Some(k) = find_key_for_provider(cfg, "groq") {
+            return Some(("groq", k, clean_model));
+        }
     }
 
-    if !cfg.ai_api_key.trim().is_empty() && cfg.ai_provider != "none" {
-        return Some(("gemini", cfg.ai_api_key.trim().to_string(), clean_model));
+    if !is_or_model && !is_groq_model && !clean_model.is_empty() {
+        if let Some(k) = find_key_for_provider(cfg, "gemini") {
+            return Some(("gemini", k, clean_model));
+        }
+    }
+
+    // Fallback order across any available valid key
+    if let Some(k) = find_key_for_provider(cfg, "groq") {
+        return Some(("groq", k, "qwen/qwen3.8-27b".into()));
+    }
+    if let Some(k) = find_key_for_provider(cfg, "openrouter") {
+        return Some(("openrouter", k, "openrouter/auto".into()));
+    }
+    if let Some(k) = find_key_for_provider(cfg, "gemini") {
+        return Some(("gemini", k, "gemini-3.5-flash-lite".into()));
     }
 
     None
+}
+
+pub fn list_openrouter_text_models(api_key: &str) -> Vec<String> {
+    if api_key.trim().is_empty() {
+        return Vec::new();
+    }
+    vec![
+        "openrouter:openrouter/auto".into(),
+        "openrouter:google/gemini-2.5-flash".into(),
+        "openrouter:openai/gpt-4o-mini".into(),
+        "openrouter:anthropic/claude-3.5-haiku".into(),
+        "openrouter:deepseek/deepseek-chat-v3-0324:free".into(),
+        "openrouter:meta-llama/llama-3.3-70b-instruct:free".into(),
+    ]
 }
 
 pub fn list_groq_text_models(api_key: &str) -> Vec<String> {
@@ -904,8 +966,8 @@ fn call_ai_json(cfg: &AppConfig, system: &str, user: &str) -> Result<(String, St
             }
         }
         "openrouter" => {
-            let model = if selected_model.is_empty() || selected_model.starts_with("gemini") {
-                "deepseek/deepseek-chat:free"
+            let model = if selected_model.is_empty() || selected_model.starts_with("gemini-") {
+                "openrouter/auto"
             } else {
                 selected_model.as_str()
             };
@@ -915,7 +977,8 @@ fn call_ai_json(cfg: &AppConfig, system: &str, user: &str) -> Result<(String, St
                     { "role": "system", "content": system },
                     { "role": "user", "content": user }
                 ],
-                "temperature": 0.2
+                "temperature": 0.2,
+                "max_tokens": 512
             });
             let resp = winhttp_request(
                 "POST",

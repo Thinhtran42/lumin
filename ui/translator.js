@@ -70,7 +70,7 @@ async function syncConfigUi() {
       }
       modelSelect.value = currentConfig.ai_model;
     }
-    if (!modelsLoaded && (currentConfig.ai_api_key || currentConfig.groq_api_key)) {
+    if (!modelsLoaded && (currentConfig.ai_api_key || currentConfig.groq_api_key || currentConfig.openrouter_api_key)) {
       modelsLoaded = true;
       invoke("list_ai_models")
         .then((list) => {
@@ -95,7 +95,11 @@ async function syncConfigUi() {
           ];
           modelSelect.innerHTML = ordered
             .map((m) => {
-              const label = m.startsWith("groq:") ? `Groq · ${m.slice(5).replace(/^[^/]+\//, "")}` : m;
+              const label = m.startsWith("groq:")
+                ? `Groq · ${m.slice(5).replace(/^[^/]+\//, "")}`
+                : m.startsWith("openrouter:")
+                ? `OpenRouter · ${m.slice(11)}`
+                : m;
               return `<option value="${escapeHtml(m)}">${escapeHtml(label)}</option>`;
             })
             .join("");

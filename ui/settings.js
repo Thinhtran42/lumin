@@ -3,6 +3,7 @@ const { listen } = window.__TAURI__.event;
 
 const groqInput = document.getElementById("groq-key");
 const geminiInput = document.getElementById("gemini-key");
+const openrouterInput = document.getElementById("openrouter-key");
 const modelSelect = document.getElementById("model-select");
 const domainSelect = document.getElementById("domain-select");
 const selSelect = document.getElementById("sel-select");
@@ -32,6 +33,7 @@ async function loadAll() {
     applyTheme(cfg.theme);
     groqInput.value = cfg.groq_api_key || "";
     geminiInput.value = cfg.ai_api_key || "";
+    openrouterInput.value = cfg.openrouter_api_key || "";
     domainSelect.value = cfg.translate_domain || "it";
     selSelect.value = cfg.selection_trigger || "alt_drag";
     winkeyToggle.checked = !!cfg.win_key_enabled;
@@ -58,7 +60,11 @@ async function loadAll() {
       ];
       modelSelect.innerHTML = ordered
         .map((m) => {
-          const label = m.startsWith("groq:") ? `Groq · ${m.slice(5).replace(/^[^/]+\//, "")}` : m;
+          const label = m.startsWith("groq:")
+            ? `Groq · ${m.slice(5).replace(/^[^/]+\//, "")}`
+            : m.startsWith("openrouter:")
+            ? `OpenRouter · ${m.slice(11)}`
+            : m;
           return `<option value="${m}">${label}</option>`;
         })
         .join("");
@@ -101,24 +107,53 @@ themeSeg.addEventListener("click", (ev) => {
 });
 
 saveBtn.addEventListener("click", async () => {
-  const gKey = groqInput.value.trim();
-  const gemKey = geminiInput.value.trim();
-  const model = modelSelect.value;
+  let gKey = groqInput.value.trim();
+  let gemKey = geminiInput.value.trim();
+  let orKey = openrouterInput.value.trim();
+
+  // Smart key auto-routing if user pasted a key into a different box
+  const allPasted = [gKey, gemKey, orKey];
+  for (const k of allPasted) {
+    if (k.startsWith("sk-or-") && !orKey) {
+      orKey = k;
+      if (gKey === k) gKey = "";
+      if (gemKey === k) gemKey = "";
+    } else if (k.startsWith("gsk_") && !gKey) {
+      gKey = k;
+      if (gemKey === k) gemKey = "";
+      if (orKey === k) orKey = "";
+    } else if ((k.startsWith("AIza") || k.startsWith("AQ.")) && !gemKey) {
+      gemKey = k;
+      if (gKey === k) gKey = "";
+      if (orKey === k) orKey = "";
+    }
+  }
+  groqInput.value = gKey;
+  geminiInput.value = gemKey;
+  openrouterInput.value = orKey;
+
+  let model = modelSelect.value;
+  // Auto-select sensible default model if user only entered an OpenRouter key
+  if (orKey && !gKey && !gemKey && !model.startsWith("openrouter:")) {
+    model = "openrouter:openrouter/auto";
+  }
 
   const newCfg = {
     theme: selectedTheme,
     win_key_enabled: winkeyToggle.checked,
     translate_domain: domainSelect.value,
     selection_trigger: selSelect.value,
-    ai_provider: gemKey ? "gemini" : gKey ? "groq" : "none",
+    ai_provider: gemKey ? "gemini" : gKey ? "groq" : orKey ? "openrouter" : "none",
     ai_api_key: gemKey,
     groq_api_key: gKey,
+    openrouter_api_key: orKey,
     ai_model: model,
   };
 
   try {
     await invoke("update_config", { newCfg });
     await invoke("set_autostart", { enabled: autostartToggle.checked });
+    await loadAll();
     saveStatus.textContent = "Đã lưu!";
     setTimeout(() => (saveStatus.textContent = ""), 2000);
   } catch (e) {

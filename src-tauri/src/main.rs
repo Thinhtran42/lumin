@@ -530,13 +530,26 @@ async fn list_ai_models(state: State<'_, AppState>) -> Result<Vec<String>, Strin
     }
     let gemini_key = cfg.ai_api_key.clone();
     let groq_key = cfg.groq_api_key.clone();
-    let use_gemini = cfg.ai_provider == "gemini" && !gemini_key.trim().is_empty();
-    let use_groq = !groq_key.trim().is_empty();
+    let openrouter_key = if !cfg.openrouter_api_key.trim().is_empty() {
+        cfg.openrouter_api_key.clone()
+    } else if gemini_key.trim().starts_with("sk-or-") {
+        gemini_key.clone()
+    } else if groq_key.trim().starts_with("sk-or-") {
+        groq_key.clone()
+    } else {
+        String::new()
+    };
+    let use_gemini = !gemini_key.trim().is_empty() && !gemini_key.trim().starts_with("sk-or-") && !gemini_key.trim().starts_with("gsk_");
+    let use_groq = !groq_key.trim().is_empty() && !groq_key.trim().starts_with("sk-or-");
+    let use_openrouter = !openrouter_key.trim().is_empty();
 
     tauri::async_runtime::spawn_blocking(move || {
         let mut all = Vec::new();
         if use_groq {
             all.extend(translate::list_groq_text_models(&groq_key));
+        }
+        if use_openrouter {
+            all.extend(translate::list_openrouter_text_models(&openrouter_key));
         }
         if use_gemini {
             all.extend(translate::list_gemini_text_models(&gemini_key));
