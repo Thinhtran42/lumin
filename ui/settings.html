@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cài đặt Lumin</title>
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <div class="set-shell">
+    <!-- Draggable Titlebar -->
+    <div class="set-header" data-tauri-drag-region>
+      <div class="set-title-wrap">
+        <span class="set-led" aria-hidden="true"></span>
+        <div class="set-title">Cài đặt Lumin</div>
+      </div>
+      <button id="close-btn" class="close-btn" title="Đóng (Esc)">✕</button>
+    </div>
+
+    <div class="set-scroll">
+      <!-- Group 1: Translation & Language -->
+      <div class="section-label">Dịch thuật & Ngôn ngữ</div>
+      <div class="card">
+        <div class="row col">
+          <div class="row-top">
+            <label for="groq-key">Groq API Key <span class="badge-fast">~0.4s · Nhanh</span></label>
+            <button type="button" class="link-btn" data-toggle-vis="groq-key">Hiện</button>
+          </div>
+          <input id="groq-key" type="password" placeholder="gsk_... (console.groq.com)" autocomplete="off" />
+        </div>
+
+        <div class="row col">
+          <div class="row-top">
+            <label for="gemini-key">Gemini API Key</label>
+            <button type="button" class="link-btn" data-toggle-vis="gemini-key">Hiện</button>
+          </div>
+          <input id="gemini-key" type="password" placeholder="AQ... hoặc AIza... (aistudio.google.com)" autocomplete="off" />
+        </div>
+
+        <div class="row">
+          <div>
+            <div class="row-title">Bộ máy ngôn ngữ</div>
+            <div class="row-sub">Dùng cho Dịch ngược, Chỉnh văn & Phân tích sâu</div>
+          </div>
+          <select id="model-select" class="select-ctrl">
+            <option value="groq:qwen/qwen3.8-27b">Groq · qwen3.8-27b</option>
+            <option value="groq:openai/gpt-oss-20b">Groq · gpt-oss-20b</option>
+            <option value="groq:openai/gpt-oss-120b">Groq · gpt-oss-120b</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div>
+            <div class="row-title">Chuyên ngành dịch</div>
+            <div class="row-sub">Ưu tiên đúng thuật ngữ theo lĩnh vực</div>
+          </div>
+          <select id="domain-select" class="select-ctrl">
+            <option value="it">IT / Lập trình</option>
+            <option value="general">Tổng quát</option>
+            <option value="academic">Học thuật / IELTS</option>
+            <option value="business">Kinh doanh / Tài chính</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Group 2: Shortcuts & Selection -->
+      <div class="section-label">Phím tắt & Thao tác</div>
+      <div class="card">
+        <div class="row">
+          <div>
+            <div class="row-title">Bôi đen để dịch tức thì</div>
+            <div class="row-sub">Thao tác gọi popup dịch ở mọi ứng dụng</div>
+          </div>
+          <select id="sel-select" class="select-ctrl">
+            <option value="alt_drag">Alt + Kéo chuột</option>
+            <option value="ctrl_drag">Ctrl + Kéo chuột</option>
+            <option value="double_ctrl_c">Ctrl + C hai lần</option>
+            <option value="off">Tắt</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div>
+            <div class="row-title">Phím Win đơn lẻ mở Lumin</div>
+            <div class="row-sub">Vẫn giữ nguyên Win+E, Win+R, Win+D, Win+L</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="winkey-toggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="row shortcuts-summary">
+          <span><kbd>Alt</kbd>+<kbd>Space</kbd> Spotlight</span>
+          <span><kbd>Alt</kbd>+<kbd>R</kbd> Dịch ngược</span>
+          <span><kbd>Alt</kbd>+<kbd>W</kbd> Chỉnh văn</span>
+        </div>
+      </div>
+
+      <!-- Group 3: Appearance & System -->
+      <div class="section-label">Giao diện & Hệ thống</div>
+      <div class="card">
+        <div class="row">
+          <div>
+            <div class="row-title">Giao diện</div>
+            <div class="row-sub">Kính mờ Quiet Glass cho mọi cửa sổ</div>
+          </div>
+          <div class="segmented" id="theme-seg">
+            <button type="button" data-theme="dark" class="seg-btn active">Tối</button>
+            <button type="button" data-theme="light" class="seg-btn">Sáng</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <div class="row-title">Khởi động cùng Windows</div>
+            <div class="row-sub">Tự chạy nền cùng Arke khi mở máy</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autostart-toggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Quiet Author Signature -->
+      <div class="about-strip">
+        <span class="about-dot" aria-hidden="true"></span>
+        <span>Lumin v0.1</span>
+        <span class="about-sep">·</span>
+        <span>Crafted by <strong>Edwin</strong></span>
+      </div>
+    </div>
+
+    <!-- Bottom Action Bar -->
+    <div class="set-footer">
+      <button id="open-json-btn" class="ghost-btn">Mở config.json</button>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="save-status" class="save-status"></span>
+        <button id="save-btn" class="primary-btn">Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+  <script src="settings.js"></script>
+</body>
+</html>

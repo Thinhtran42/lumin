@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumin</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="spotlight-shell compact" id="shell">
+    <!-- Top Search Bar (macOS Spotlight 58px) -->
+    <div class="search-bar" data-tauri-drag-region>
+      <span class="brand-dot" aria-hidden="true"></span>
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="10.8" cy="10.8" r="7.2"></circle>
+        <line x1="20.2" y1="20.2" x2="16" y2="16"></line>
+      </svg>
+      <input
+        id="search-input"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Tìm ứng dụng, tệp, phép tính..."
+        autofocus
+      />
+      <button id="clear-btn" class="clear-btn hidden" title="Clear (Esc)" aria-label="Clear">
+        <svg viewBox="0 0 16 16" fill="currentColor" width="10" height="10">
+          <path d="M4.22 3.22a.75.75 0 0 1 1.06 0L8 5.94l2.72-2.72a.75.75 0 1 1 1.06 1.06L9.06 7l2.72 2.72a.75.75 0 1 1-1.06 1.06L8 8.06l-2.72 2.72a.75.75 0 0 1-1.06-1.06L6.94 7 4.22 4.28a.75.75 0 0 1 0-1.06z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Main Split Results + Preview -->
+    <div id="results-body" class="results-body hidden">
+      <div class="results-list" id="results-list"></div>
+      <div class="preview-pane" id="preview-pane"></div>
+    </div>
+
+    <!-- Subtle Bottom Footer -->
+    <div id="status-bar" class="status-bar hidden">
+      <div class="status-hints">
+        <span><kbd>↵</kbd> Mở</span>
+        <span><kbd>Ctrl</kbd>+<kbd>↵</kbd> Arke</span>
+        <span><kbd>Tab</kbd> Copy</span>
+      </div>
+      <div class="status-stats" id="status-stats"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

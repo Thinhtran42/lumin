@@ -1,0 +1,16 @@
+# Rust / Tauri build artifacts
+/src-tauri/target/
+/src-tauri/WixTools/
+*.pdb
+*.log
+
+# Local secrets & user configs (never commit!)
+config.json
+.env
+.env.*
+*.key
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
